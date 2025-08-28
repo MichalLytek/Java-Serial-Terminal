@@ -77,15 +77,15 @@ public class Controler {
         switch (parityControl) {
             case 0:
                 this.parity = SerialPort.PARITY_NONE;
-                this.signFormat += "N";
+                this.signFormat += "N"; //NOI18N
                 break;
             case 1:
                 this.parity = SerialPort.PARITY_EVEN;
-                this.signFormat += "E";
+                this.signFormat += "E"; //NOI18N
                 break;
             case 2:
                 this.parity = SerialPort.PARITY_ODD;
-                this.signFormat += "O";
+                this.signFormat += "O"; //NOI18N
                 break;
             default:
                 this.parity = SerialPort.PARITY_NONE;
@@ -108,22 +108,16 @@ public class Controler {
         }
 
         // parse terminator settings to appropriate format
-        switch (terminator) {
-            case "Brak":
-                this.terminatorToInsert = "";
-                break;
-            case "CR":
-                this.terminatorToInsert = "\r";
-                break;
-            case "LF":
-                this.terminatorToInsert = "\n";
-                break;
-            case "CR-LF":
-                this.terminatorToInsert = "\r\n";
-                break;
-            default:
-                this.terminatorToInsert = terminator;
-                break;
+        if (terminator.equalsIgnoreCase(java.util.ResourceBundle.getBundle("i18n").getString("NONE"))) {
+            this.terminatorToInsert = ""; //NOI18N
+        } else if (terminator.equalsIgnoreCase("CR")) {
+            this.terminatorToInsert = "\r"; //NOI18N
+        } else if (terminator.equalsIgnoreCase("LF")) {
+            this.terminatorToInsert = "\n"; //NOI18N
+        } else if (terminator.equalsIgnoreCase("CR-LF")) {
+            this.terminatorToInsert = "\r\n"; //NOI18N
+        } else {
+            this.terminatorToInsert = terminator;
         }
 
         view.showConnectionParameters();
@@ -207,7 +201,7 @@ public class Controler {
      * @return true if was sended ok, false if an error occured
      */
     public boolean sendText(String text) {
-        String[] commandLines = text.split(System.getProperty("line.separator"));
+        String[] commandLines = text.split(System.getProperty("line.separator")); //NOI18N
         for (String command : commandLines) {
             String textToSend = command + terminatorToInsert;
             try {
@@ -283,13 +277,13 @@ public class Controler {
     public String getConnectedPortFlowControl() {
         switch (this.flowControlMask) {
             case SerialPort.FLOWCONTROL_NONE:
-                return "brak";
+                return java.util.ResourceBundle.getBundle("i18n").getString("NONE");
             case SerialPort.FLOWCONTROL_RTSCTS_IN | SerialPort.FLOWCONTROL_RTSCTS_OUT:
-                return "sprzętowa";
+                return java.util.ResourceBundle.getBundle("i18n").getString("HARDWARE");
             case SerialPort.FLOWCONTROL_XONXOFF_IN | SerialPort.FLOWCONTROL_XONXOFF_OUT:
-                return "programowa";
+                return java.util.ResourceBundle.getBundle("i18n").getString("SOFTWARE");
             default:
-                return "";
+                return ""; //NOI18N
         }
     }
 

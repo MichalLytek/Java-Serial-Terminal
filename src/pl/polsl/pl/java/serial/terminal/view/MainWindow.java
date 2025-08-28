@@ -6,9 +6,11 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Image;
 import java.awt.Toolkit;
+import java.text.MessageFormat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -59,7 +61,7 @@ public class MainWindow extends JFrame {
                 Object value = javax.swing.UIManager.get(key);
                 if (value != null && value instanceof javax.swing.plaf.FontUIResource) {
                     javax.swing.plaf.FontUIResource fr = (javax.swing.plaf.FontUIResource) value;
-                    javax.swing.plaf.FontUIResource f = new javax.swing.plaf.FontUIResource("Tahoma", fr.getStyle(), 11);
+                    javax.swing.plaf.FontUIResource f = new javax.swing.plaf.FontUIResource("Tahoma", fr.getStyle(), 11); //NOI18N
                     javax.swing.UIManager.put(key, f);
                 }
             });
@@ -89,7 +91,7 @@ public class MainWindow extends JFrame {
         disconnectMenuItem.setEnabled(false);
         testConnectionMenuItem.setEnabled(false);
 
-        portStatusLabel.setText("Nie połączono");
+        portStatusLabel.setText(java.util.ResourceBundle.getBundle("i18n").getString("NOT_CONNECTED"));
         portNameLabel.setVisible(false);
 
         receivingTextPane.setBackground(new Color(240, 240, 240));
@@ -106,9 +108,9 @@ public class MainWindow extends JFrame {
         MainWindow.this.setLocationRelativeTo(null);
         
         final List<Image> icons = new ArrayList<>();
-        icons.add(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/icon-16.png")));
-        icons.add(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/icon-32.png")));
-        icons.add(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/icon-64.png")));
+        icons.add(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/icon-16.png"))); //NOI18N
+        icons.add(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/icon-32.png"))); //NOI18N
+        icons.add(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/icon-64.png"))); //NOI18N
         setIconImages(icons);
     }
 
@@ -125,7 +127,7 @@ public class MainWindow extends JFrame {
             if (receivingTextPane.getText().length() == 0 || !insertInNewLine) {
                 receivingDocument.insertString(receivingDocument.getLength(), receivedLine, null);
             } else {
-                receivingDocument.insertString(receivingDocument.getLength(), "\n" + receivedLine, null);
+                receivingDocument.insertString(receivingDocument.getLength(), "\n" + receivedLine, null); //NOI18N
             }
 
         } catch (BadLocationException ex) {
@@ -143,10 +145,10 @@ public class MainWindow extends JFrame {
     public void showConnectionParameters() {
         connectMenuItem.setEnabled(true);
 
-        portStatusLabel.setText("Nie połączono:");
+        portStatusLabel.setText(java.util.ResourceBundle.getBundle("i18n").getString("NOT_CONNECTED"));
         portNameLabel.setVisible(true);
         portNameLabel.setText(controler.getConnectedPortName());
-        portSpeedLabel.setText(controler.getConnectedPortSpeed() + " bps");
+        portSpeedLabel.setText(controler.getConnectedPortSpeed() + " bps"); //NOI18N
         signFormatLabel.setText(controler.getConnectedPortSignFormat());
         flowControlLabel.setText(controler.getConnectedPortFlowControl());
         terminatorLabel.setText(controler.getConnectedPortTerminator());
@@ -165,10 +167,14 @@ public class MainWindow extends JFrame {
      */
     public void showConnectionTestResults(boolean isSuccesful, int pingResult) {
         if (isSuccesful) {
+            Object[] msgArgs = { pingResult };
+            MessageFormat fmt = new MessageFormat("");
+            fmt.setLocale(Locale.ITALY);
+            fmt.applyPattern(java.util.ResourceBundle.getBundle("i18n").getString("CONNECTION_TEST_SUCCESS"));
+            
             JOptionPane.showOptionDialog(this,
-                    "Test łącza zakończony sukcesem!\n"
-                    + "Czas \"round trip delay\": " + pingResult + " ms.",
-                    "Test łącza",
+                    fmt.format(msgArgs),
+                    java.util.ResourceBundle.getBundle("i18n").getString("CONNECTION_TEST"),
                     JOptionPane.PLAIN_MESSAGE,
                     JOptionPane.INFORMATION_MESSAGE,
                     null,
@@ -177,9 +183,8 @@ public class MainWindow extends JFrame {
             );
         } else {
             JOptionPane.showOptionDialog(this,
-                    "Test łącza zakończony niepowodzeniem!\n"
-                    + "Sprawdź czy urządzenie podpięte jest poprawnie.",
-                    "Test łącza",
+                    java.util.ResourceBundle.getBundle("i18n").getString("CONNECTION_TEST_FAILED"),
+                    java.util.ResourceBundle.getBundle("i18n").getString("CONNECTION_TEST"),
                     JOptionPane.PLAIN_MESSAGE,
                     JOptionPane.ERROR_MESSAGE,
                     null,
@@ -274,21 +279,21 @@ public class MainWindow extends JFrame {
         aboutMenuItem = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Java Serial Terminal");
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("i18n"); // NOI18N
+        setTitle(bundle.getString("MainWindow.title")); // NOI18N
         setMinimumSize(new java.awt.Dimension(800, 600));
 
-        MainSplitPane.setBorder(null);
         MainSplitPane.setDividerLocation(200);
         MainSplitPane.setOrientation(javax.swing.JSplitPane.VERTICAL_SPLIT);
 
         upperPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(204, 204, 204)));
 
-        jLabel2.setText("Nadawanie:");
+        jLabel2.setText(bundle.getString("MainWindow.jLabel2.text")); // NOI18N
 
         sendingScrollPane.setViewportView(sendingTextPane);
 
         sendButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/send.png"))); // NOI18N
-        sendButton.setText("Wyślij");
+        sendButton.setText(bundle.getString("MainWindow.sendButton.text")); // NOI18N
         sendButton.setEnabled(false);
         sendButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -297,7 +302,7 @@ public class MainWindow extends JFrame {
         });
 
         cleanSendedButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/eraser.png"))); // NOI18N
-        cleanSendedButton.setText("Wyczyść");
+        cleanSendedButton.setText(bundle.getString("MainWindow.cleanSendedButton.text")); // NOI18N
         cleanSendedButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cleanSendedButtonActionPerformed(evt);
@@ -313,7 +318,7 @@ public class MainWindow extends JFrame {
                 .addGroup(upperPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(sendingScrollPane)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, upperPanelLayout.createSequentialGroup()
-                        .addGap(0, 494, Short.MAX_VALUE)
+                        .addGap(0, 517, Short.MAX_VALUE)
                         .addComponent(cleanSendedButton)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(sendButton))
@@ -340,14 +345,14 @@ public class MainWindow extends JFrame {
 
         bottomPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 1, 0, new java.awt.Color(204, 204, 204)));
 
-        jLabel1.setText("Odbieranie:");
+        jLabel1.setText(bundle.getString("MainWindow.jLabel1.text")); // NOI18N
 
         receivingTextPane.setDisabledTextColor(new java.awt.Color(0, 0, 0));
         receivingTextPane.setDoubleBuffered(true);
         receivingScrollPane.setViewportView(receivingTextPane);
 
         cleanReceivedButton.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/eraser.png"))); // NOI18N
-        cleanReceivedButton.setText("Wyczyść");
+        cleanReceivedButton.setText(bundle.getString("MainWindow.cleanReceivedButton.text")); // NOI18N
         cleanReceivedButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cleanReceivedButtonActionPerformed(evt);
@@ -366,7 +371,7 @@ public class MainWindow extends JFrame {
                         .addComponent(jLabel1)
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, bottomPanelLayout.createSequentialGroup()
-                        .addGap(0, 585, Short.MAX_VALUE)
+                        .addGap(0, 605, Short.MAX_VALUE)
                         .addComponent(cleanReceivedButton)))
                 .addContainerGap())
         );
@@ -384,25 +389,25 @@ public class MainWindow extends JFrame {
 
         MainSplitPane.setRightComponent(bottomPanel);
 
-        portStatusLabel.setText("Połączono:");
+        portStatusLabel.setText(bundle.getString("MainWindow.portStatusLabel.text")); // NOI18N
 
-        portNameLabel.setText("COM1");
+        portNameLabel.setText(bundle.getString("MainWindow.portNameLabel.text")); // NOI18N
 
-        jLabel4.setText("Prędkość portu:");
+        jLabel4.setText(bundle.getString("MainWindow.jLabel4.text")); // NOI18N
 
-        portSpeedLabel.setText("9600");
+        portSpeedLabel.setText(bundle.getString("MainWindow.portSpeedLabel.text")); // NOI18N
 
-        jLabel6.setText("Format znaku:");
+        jLabel6.setText(bundle.getString("MainWindow.jLabel6.text")); // NOI18N
 
-        signFormatLabel.setText("8N1");
+        signFormatLabel.setText(bundle.getString("MainWindow.signFormatLabel.text")); // NOI18N
 
-        jLabel8.setText("Kontrola przepływu:");
+        jLabel8.setText(bundle.getString("MainWindow.jLabel8.text")); // NOI18N
 
-        flowControlLabel.setText("n/a");
+        flowControlLabel.setText(bundle.getString("MainWindow.flowControlLabel.text")); // NOI18N
 
-        jLabel10.setText("Terminator:");
+        jLabel10.setText(bundle.getString("MainWindow.jLabel10.text")); // NOI18N
 
-        terminatorLabel.setText("LF");
+        terminatorLabel.setText(bundle.getString("MainWindow.terminatorLabel.text")); // NOI18N
 
         javax.swing.GroupLayout connectionDetailsPanelLayout = new javax.swing.GroupLayout(connectionDetailsPanel);
         connectionDetailsPanel.setLayout(connectionDetailsPanelLayout);
@@ -443,7 +448,7 @@ public class MainWindow extends JFrame {
         );
 
         connectionStatusIcon.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/red_circle.png"))); // NOI18N
-        connectionStatusIcon.setToolTipText("");
+        connectionStatusIcon.setToolTipText(bundle.getString("MainWindow.connectionStatusIcon.toolTipText")); // NOI18N
 
         javax.swing.GroupLayout statusBarPanelLayout = new javax.swing.GroupLayout(statusBarPanel);
         statusBarPanel.setLayout(statusBarPanelLayout);
@@ -470,11 +475,12 @@ public class MainWindow extends JFrame {
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
-        mainMenu.setText("Menu");
+        mainMenu.setText(bundle.getString("MainWindow.mainMenu.text")); // NOI18N
 
-        exitMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F4, java.awt.event.InputEvent.ALT_MASK));
+        exitMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F4, java.awt.event.InputEvent.ALT_DOWN_MASK));
         exitMenuItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/exit.png"))); // NOI18N
-        exitMenuItem.setText("Zamknij program");
+        exitMenuItem.setText(bundle.getString("MainWindow.exitMenuItem.text")); // NOI18N
+        exitMenuItem.setToolTipText(bundle.getString("MainWindow.exitMenuItem.toolTipText")); // NOI18N
         exitMenuItem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 exitMenuItemActionPerformed(evt);
@@ -484,11 +490,11 @@ public class MainWindow extends JFrame {
 
         menuBar.add(mainMenu);
 
-        connectionMenu.setText("Połączenie");
+        connectionMenu.setText(bundle.getString("MainWindow.connectionMenu.text")); // NOI18N
 
-        connectMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_P, java.awt.event.InputEvent.ALT_MASK));
+        connectMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_P, java.awt.event.InputEvent.ALT_DOWN_MASK));
         connectMenuItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/connect.png"))); // NOI18N
-        connectMenuItem.setText("Połącz");
+        connectMenuItem.setText(bundle.getString("MainWindow.connectMenuItem.text")); // NOI18N
         connectMenuItem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 connectMenuItemActionPerformed(evt);
@@ -496,9 +502,9 @@ public class MainWindow extends JFrame {
         });
         connectionMenu.add(connectMenuItem);
 
-        disconnectMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_R, java.awt.event.InputEvent.ALT_MASK));
+        disconnectMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_R, java.awt.event.InputEvent.ALT_DOWN_MASK));
         disconnectMenuItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/disconnect.png"))); // NOI18N
-        disconnectMenuItem.setText("Rozłącz");
+        disconnectMenuItem.setText(bundle.getString("MainWindow.disconnectMenuItem.text")); // NOI18N
         disconnectMenuItem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 disconnectMenuItemActionPerformed(evt);
@@ -507,9 +513,9 @@ public class MainWindow extends JFrame {
         connectionMenu.add(disconnectMenuItem);
         connectionMenu.add(jSeparator1);
 
-        portConfigurationMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_K, java.awt.event.InputEvent.ALT_MASK));
+        portConfigurationMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_K, java.awt.event.InputEvent.ALT_DOWN_MASK));
         portConfigurationMenuItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/configure.png"))); // NOI18N
-        portConfigurationMenuItem.setText("Konfiguracja portu");
+        portConfigurationMenuItem.setText(bundle.getString("MainWindow.portConfigurationMenuItem.text")); // NOI18N
         portConfigurationMenuItem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 portConfigurationMenuItemActionPerformed(evt);
@@ -518,9 +524,9 @@ public class MainWindow extends JFrame {
         connectionMenu.add(portConfigurationMenuItem);
         connectionMenu.add(jSeparator2);
 
-        testConnectionMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_T, java.awt.event.InputEvent.ALT_MASK));
+        testConnectionMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_T, java.awt.event.InputEvent.ALT_DOWN_MASK));
         testConnectionMenuItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/test.png"))); // NOI18N
-        testConnectionMenuItem.setText("Testuj łącze");
+        testConnectionMenuItem.setText(bundle.getString("MainWindow.testConnectionMenuItem.text")); // NOI18N
         testConnectionMenuItem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 testConnectionMenuItemActionPerformed(evt);
@@ -530,11 +536,11 @@ public class MainWindow extends JFrame {
 
         menuBar.add(connectionMenu);
 
-        infoMenu.setText("Info");
+        infoMenu.setText(bundle.getString("MainWindow.infoMenu.text")); // NOI18N
 
-        aboutMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_I, java.awt.event.InputEvent.ALT_MASK));
+        aboutMenuItem.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_I, java.awt.event.InputEvent.ALT_DOWN_MASK));
         aboutMenuItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/info.png"))); // NOI18N
-        aboutMenuItem.setText("O programie");
+        aboutMenuItem.setText(bundle.getString("MainWindow.aboutMenuItem.text")); // NOI18N
         aboutMenuItem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 aboutMenuItemActionPerformed(evt);
@@ -584,14 +590,13 @@ public class MainWindow extends JFrame {
      */
     private void sendButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sendButtonActionPerformed
         String text = sendingTextPane.getText();
-        if ((text != null) && !text.equalsIgnoreCase("")) {
+        if ((text != null) && !text.equalsIgnoreCase("")) { //NOI18N
             if (controler.sendText(text)) {
                 sendingTextPane.setText(null);
             } else {
                 JOptionPane.showOptionDialog(this,
-                        "Nie można wysłać wiadomości!\n"
-                        + "Sprawdź czy połączenie nie uległo uszkodzeniu.",
-                        "Błąd wysyłania",
+                        java.util.ResourceBundle.getBundle("i18n").getString("SEND_MSG"),
+                        java.util.ResourceBundle.getBundle("i18n").getString("SEND_FAILED"),
                         JOptionPane.PLAIN_MESSAGE,
                         JOptionPane.ERROR_MESSAGE,
                         null,
@@ -644,7 +649,7 @@ public class MainWindow extends JFrame {
         JOptionPane.showOptionDialog(this,
                 "Autor: Michał Lytek\n"
                 + "Politechnika Śląska 2016",
-                "O programie",
+                java.util.ResourceBundle.getBundle("i18n").getString("ABOUT_PROGRAM"),
                 JOptionPane.PLAIN_MESSAGE,
                 JOptionPane.INFORMATION_MESSAGE,
                 null, //do not use a custom icon
@@ -663,21 +668,20 @@ public class MainWindow extends JFrame {
      */
     private void disconnectMenuItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_disconnectMenuItemActionPerformed
         if (controler.disconnectFromPort()) {
-            connectionStatusIcon.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/red_circle.png")));
+            connectionStatusIcon.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/red_circle.png"))); //NOI18N
 
             disconnectMenuItem.setEnabled(false);
             connectMenuItem.setEnabled(true);
             portConfigurationMenuItem.setEnabled(true);
             testConnectionMenuItem.setEnabled(false);
 
-            portStatusLabel.setText("Nie połączono:");
+            portStatusLabel.setText(java.util.ResourceBundle.getBundle("i18n").getString("NOT_CONNECTED"));
 
             sendButton.setEnabled(false);
         } else {
             JOptionPane.showOptionDialog(this,
-                    "Nie można rozłączyć się z wybranym portem!\n"
-                    + "Sprawdź czy fizyczne połączenie nie uległo uszkodzeniu.",
-                    "Błąd rozłączenia",
+                    java.util.ResourceBundle.getBundle("i18n").getString("DISCONNECT_MSG"),
+                    java.util.ResourceBundle.getBundle("i18n").getString("DISCONNECT_ERROR"),
                     JOptionPane.PLAIN_MESSAGE,
                     JOptionPane.ERROR_MESSAGE,
                     null,
@@ -697,21 +701,21 @@ public class MainWindow extends JFrame {
      * @param evt is ignored
      */
     private void connectMenuItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_connectMenuItemActionPerformed
-        portStatusLabel.setText("Trwa łączenie...");
+        portStatusLabel.setText(java.util.ResourceBundle.getBundle("i18n").getString("CONNECTING"));
         portStatusLabel.validate();
         if (controler.connectToPort()) {
-            connectionStatusIcon.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/green_circle.png")));
+            connectionStatusIcon.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pl/polsl/pl/java/serial/terminal/view/images/green_circle.png"))); //NOI18N
 
             connectMenuItem.setEnabled(false);
             disconnectMenuItem.setEnabled(true);
             portConfigurationMenuItem.setEnabled(false);
             testConnectionMenuItem.setEnabled(true);
 
-            portStatusLabel.setText("Połączono:");
+            portStatusLabel.setText(java.util.ResourceBundle.getBundle("i18n").getString("CONNECTED"));
 
             sendButton.setEnabled(true);
         } else {
-            portStatusLabel.setText("Nie połączono");
+            portStatusLabel.setText(java.util.ResourceBundle.getBundle("i18n").getString("NOT_CONNECTED"));
             JOptionPane.showOptionDialog(this,
                     "Nie można połączyć się z wybranym portem!\n"
                     + "Prawdopodobnie port jest już w użyciu.",
